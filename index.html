@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Y to Y</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Helvetica Neue', Arial, sans-serif; background: #050505; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #fff; overflow: hidden; }
+        
+      
+        .background { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: url('https://files.catbox.moe/zodwvy.jpg') no-repeat center center/cover; 
+            filter: brightness(0.5) blur(2px); z-index: -2; 
+        }
+
+        .player-card { 
+            background: rgba(0, 0, 0, 0.4); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px); 
+            padding: 35px 20px; 
+            border-radius: 20px; 
+            text-align: center; 
+            width: 85%; 
+            max-width: 420px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            z-index: 10; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+        }
+
+        .lyrics-container { height: 160px; margin: 20px 0; display: flex; flex-direction: column; justify-content: center; }
+        
+        #lyrics-es { 
+            font-size: 1.3em; 
+            font-weight: 500; 
+            line-height: 1.3; 
+            margin-bottom: 12px; 
+            transition: opacity 0.3s ease; 
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        #lyrics-jp { font-size: 0.85em; color: rgba(255, 255, 255, 0.5); }
+
+        audio { width: 100%; filter: invert(1) opacity(0.8); margin-top: 20px; }
+
+        .snow { position: absolute; background: white; border-radius: 50%; pointer-events: none; opacity: 0.3; animation: fall linear infinite; }
+        @keyframes fall { 0% { transform: translateY(-10vh); opacity: 0; } 100% { transform: translateY(110vh); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="background"></div>
+
+<div class="player-card">
+    <h3 style="margin:0; font-weight: 200; font-size: 0.7rem; letter-spacing: 5px; opacity: 0.7;">FROM Y TO Y</h3>
+    <div class="lyrics-container">
+        <div id="lyrics-es">Perdon...</div>
+        <div id="lyrics-jp">Gomen...</div>
+    </div>
+
+    <audio id="audio-player" controls>
+        <source src="https://files.catbox.moe/4cnihb.mp3" type="audio/mpeg">
+        Tu navegador no soporta el audio.
+    </audio>
+</div>
+
+<script>
+    const audio = document.getElementById('audio-player');
+    const lyrJp = document.getElementById('lyrics-jp');
+    const lyrEs = document.getElementById('lyrics-es');
+
+    // Tiempos convertidos a segundos totales (Sincronización Corregida)
+    const lyrics = [
+        { t: 19.75, jp: "Senaka wo mukete kimi wa aruki dashita", es: "Dándome la espalda, tú comenzaste a caminar" },
+        { t: 24.75, jp: "kawasu kotoba mo nai mama", es: "sin siquiera darme tiempo de hablar" },
+        { t: 29.75, jp: "yureru kokoro no naka kodomo no youni sakenda", es: "En mi corazón tambaleante, grité como un niño:" },
+        { t: 34.75, jp: "ikanai de ikanai de, nee", es: "\"No te vayas, no te vayas, por favor\"" },
+        { t: 39.50, jp: "senaka wo mukete boku wa aruki dashita", es: "Dando la espalda, yo comencé a caminar" },
+        { t: 44.25, jp: "namida ochiru mae ni ikana kya", es: "Antes de que cayeran mis lágrimas, tenía que irme" },
+        { t: 49.25, jp: "shiawase sugiru no wa kirai da to itsuwatta", es: "\"Odio ser demasiado feliz\", mentí" },
+        { t: 54.25, jp: "tsuyogatte tebanashita risou no mirai", es: "Fingiendo fuerza, solté el futuro ideal" },
+        { t: 61.25, jp: "mirai, mirai", es: "Futuro, futuro" },
+        { t: 66.00, jp: "torimodosenu,", es: "que no puedo recuperar," },
+        { t: 68.50, jp: "negai, negai, negai", es: "deseo, deseo, deseo" },
+        { t: 78.50, jp: "Sukoshi hiroku kanjiru kono semai WANRUUMU", es: "Este angosto cuarto se siente un poco más amplio" },
+        { t: 83.50, jp: "kokoro no sukima wo hirogeru youda", es: "como si ensanchara los huecos de mi corazón" },
+        { t: 88.50, jp: "sukoshi nagaku kanjiru honno ippun ichibyou", es: "Un minuto, un segundo que se siente más largo" },
+        { t: 93.25, jp: "kimi to sugosetara, to", es: "si pudiera pasarlos contigo" },
+        { t: 97.25, jp: "negau koto sae yurusarenai sekai nanoka na", es: "En este mundo donde ni desear está permitido" },
+        { t: 106.75, jp: "tatta hitotsu no uso de sae mo", es: "incluso una sola mentira" },
+        { t: 111.75, jp: "kimi no namida wo unde shimau", es: "hace brotar tus lágrimas" },
+        { t: 116.75, jp: "kazoe kirenai hodo no tsumi wo kasanete kitta", es: "Acumulé incontables pecados" },
+        { t: 126.25, jp: "sono te ni fureta koto", es: "Haber tocado tu mano" },
+        { t: 129.75, jp: "kimi to tonari de sotto ikiyou to shita koto", es: "Haberme propuesto vivir a tu lado" },
+        { t: 157.00, jp: "Ima wo hitotsu hirou tabi...", es: "Al recoger un presente, desecho un pasado" },
+        { t: 162.00, jp: "yuugen no kioku no jikan no naka", es: "dentro del tiempo de los recuerdos efímeros" },
+        { t: 166.75, jp: "soko ni isuwatta dake no boku no sonzai nado", es: "Mi existencia, que solo estuvo sentada ahí" },
+        { t: 171.75, jp: "kitto kimi no kioku kara", es: "seguro se desvanecerá" },
+        { t: 175.50, jp: "kieru", es: "de tu memoria" },
+        { t: 196.25, jp: "Ah~ mou nido to modorenai no?", es: "Ah~ ¿Ya no puedo volver nunca más?" },
+        { t: 215.25, jp: "koko wa hajimari ka, owari ka", es: "¿Esto es un comienzo o un final?" },
+        { t: 237.00, jp: "hiroi BEDDO de nemuru yoru wa mada akenai", es: "Las noches en una cama amplia aún no amanecen" },
+        { t: 246.50, jp: "mata hitori de yume wo miru yo", es: "Otra vez sueño solo" },
+        { t: 251.25, jp: "kimi no kioku wo tadoru yume wo", es: "Sueños que recorren tu recuerdo" },
+        { t: 256.50, jp: "kazoe kirenai hodo no tsumi wo kasanete kita", es: "He acumulado pecados incontables" },
+        { t: 266.00, jp: "sono te ni fureta koto", es: "Haber tocado tu mano" },
+        { t: 269.25, jp: "kimi no tonari de sotto ikiyou to shita koto", es: "Haberme propuesto vivir a tu lado" },
+        { t: 280.75, jp: "kodoku no itami de tsugunau kara", es: "Pagaré todo con el dolor de la soledad" },
+        { t: 289.00, jp: "kimi no kioku ni sotto isasete", es: "Permíteme alojarme en tu memoria" },
+        { t: 306.50, jp: "Kawaranai kimochi de matta deaetara ii ne", es: "Ojalá pudiéramos encontrarnos de nuevo" },
+        { t: 311.25, jp: "soshite wo te wo tsunagou", es: "Y entonces entrelacemos nuestras manos" },
+        { t: 313.75, jp: "sono toki made", es: "Hasta entonces" },
+        { t: 315.75, jp: "'mata ne'", es: "\"Nos vemos\"" }
+    ];
+
+    audio.ontimeupdate = () => {
+        let currentLine = null;
+        for (let i = 0; i < lyrics.length; i++) {
+            if (audio.currentTime >= lyrics[i].t - 0.3) {
+                currentLine = lyrics[i];
+            } else { break; }
+        }
+        if (currentLine && lyrEs.innerText !== currentLine.es) {
+            lyrEs.style.opacity = 0;
+            setTimeout(() => {
+                lyrEs.innerText = currentLine.es;
+                lyrJp.innerText = currentLine.jp;
+                lyrEs.style.opacity = 1;
+            }, 150);
+        }
+    };
+
+    function createSnow() {
+        const snow = document.createElement('div');
+        snow.classList.add('snow');
+        const size = Math.random() * 4 + 1 + 'px';
+        snow.style.width = size; snow.style.height = size;
+        snow.style.left = Math.random() * 100 + 'vw';
+        snow.style.animationDuration = Math.random() * 3 + 4 + 's';
+        document.body.appendChild(snow);
+        setTimeout(() => snow.remove(), 7000);
+    }
+    setInterval(createSnow, 300);
+</script>
+</body>
+</html>
